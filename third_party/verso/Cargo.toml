@@ -1,0 +1,16 @@
+[package]
+name = "verso"
+version = "0.0.2"
+edition = "2021"
+license = "Apache-2.0 OR MIT"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+ipc-channel = "0.19"
+bincode = "1"
+url = { version = "2.5.2", features = ["serde"] }
+http = "1"
+log = "0.4"
+dpi = { version = "0.1", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+versoview_messages = { path = "../versoview_messages" }

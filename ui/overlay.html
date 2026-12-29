@@ -1,0 +1,238 @@
+<!doctype html>
+<html data-theme="__THEME__">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --card:linear-gradient(180deg, rgba(36,42,58,.97), rgba(20,24,36,.97));
+  --border:rgba(255,255,255,.18);
+  --text:#f1f5fb;
+  --dim:#a8b2c4;
+  --hover:rgba(255,255,255,.10);
+  --active:rgba(255,255,255,.16);
+  --hi:rgba(255,255,255,.34);
+  --shadow:rgba(2,5,15,.55);
+  --sep:rgba(255,255,255,.14);
+  --input:rgba(255,255,255,.08);
+}
+html[data-theme="light"]{
+  --card:linear-gradient(180deg, rgba(252,253,255,.98), rgba(240,244,251,.98));
+  --border:rgba(255,255,255,.85);
+  --text:#0f172a;
+  --dim:#48566a;
+  --hover:rgba(15,30,60,.08);
+  --active:rgba(15,30,60,.12);
+  --hi:rgba(255,255,255,.95);
+  --shadow:rgba(30,50,90,.30);
+  --sep:rgba(15,30,60,.10);
+  --input:rgba(15,30,60,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;overflow:hidden;user-select:none;color:var(--text);
+  font:13px/1.4 "Segoe UI Variable Text","Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.card{position:absolute;left:0;right:0;top:0;bottom:0;padding:8px 6px;border-radius:14px;
+  background:var(--card);border:1px solid var(--border);
+  box-shadow:inset 0 1px 0 var(--hi);
+  display:flex;flex-direction:column;overflow:hidden}
+.mi{display:flex;align-items:center;gap:10px;width:100%;padding:5px 10px;border-radius:10px;border:0;
+  background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;flex:0 0 auto;min-height:29px;height:29px}
+.mi:hover,.mi.active{background:var(--active)}
+.mi .ic{width:18px;flex:0 0 18px;display:flex;justify-content:center;color:var(--dim)}
+.mi .lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mi .hint{color:var(--dim);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52%}
+.mi .tag{font-size:11px;color:var(--dim);opacity:.8}
+.sep{height:1px;background:var(--sep);margin:5px 6px;flex:0 0 auto}
+#find{display:flex;align-items:center;gap:8px;flex:1;background:var(--input);border:1px solid var(--border);
+  border-radius:12px;padding:0 10px}
+#find input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--text);font:inherit;font-size:13.5px;user-select:text}
+#find button{width:28px;height:28px;border-radius:8px;border:0;background:none;color:var(--dim);cursor:pointer;display:flex;align-items:center;justify-content:center}
+#find button:hover{background:var(--hover);color:var(--text)}
+.find-wrap{display:flex;align-items:center;height:100%}
+
+.dl-head{display:flex;align-items:center;gap:8px;padding:4px 2px 6px}
+.dl-title{flex:1;font-size:14px;font-weight:650}
+.dl-tool{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--dim);border:0;background:none;cursor:pointer}
+.dl-tool:hover{background:var(--hover);color:var(--text)}
+.dl-item{display:flex;align-items:center;gap:12px;padding:8px 8px;border-radius:10px;cursor:pointer}
+.dl-item:hover{background:var(--hover)}
+.dl-ico{flex:0 0 30px;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+.ficon{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:700;color:#fff;letter-spacing:.3px;text-transform:uppercase}
+.dl-main{flex:1;min-width:0}
+.dl-name{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-sub{font-size:11.5px;color:var(--dim);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-link{color:#4da3ff;cursor:pointer}
+.dl-link:hover{text-decoration:underline}
+.dl-dot{color:var(--dim);margin:0 6px}
+.dl-x{width:24px;height:24px;border-radius:7px;color:var(--dim);opacity:0;font-size:11px;background:none;border:0;cursor:pointer}
+.dl-item:hover .dl-x{opacity:1}
+.dl-x:hover{background:var(--hover);color:var(--text)}
+.dlbar{height:3px;border-radius:2px;background:var(--sep);overflow:hidden;margin-top:5px}
+.dlbar i{display:block;height:100%;width:32%;background:linear-gradient(90deg,#4da3ff,#7b5cff);animation:dlslide 1.2s linear infinite}
+@keyframes dlslide{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function(){
+  const root = document.getElementById('root');
+  const send = (o) => { try { window.ipc.postMessage(JSON.stringify(o)); } catch(e){} };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ICON = {
+    history: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+    bookmarks: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+    extensions: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M9 3h3.2a1.8 1.8 0 0 1 0 3.6H9v3.6H5.4a1.8 1.8 0 0 0 0 3.6H9V20h4.5v-3.6h2.7a1.8 1.8 0 0 0 0-3.6H13.5V9H17a1.8 1.8 0 0 0 0-3.6h-1.8V3z"/></svg>',
+    downloads: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>',
+    settings: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>',
+    private: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/></svg>',
+    theme: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',
+    devtools: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></svg>',
+    search: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    page: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+    window: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>',
+    reader: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>',
+    translate: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M8.5 4v2c0 4-2 7-4.5 8"/><path d="M6 10c1.5 2 3.5 3.5 6 4"/><path d="M13 20l4-9 4 9"/><path d="M14.5 17h5"/></svg>',
+    shot: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>',
+  };
+
+  let mode = 'list';
+  let items = [];
+
+  function renderList(data){
+    mode = 'list';
+    items = data.items || [];
+    const active = typeof data.active === 'number' ? data.active : -1;
+    root.innerHTML = '<div class="card">' + items.map((it, i) => {
+      if (it.sep) return '<div class="sep"></div>';
+      const ic = it.kind === 'action' ? ICON.page : (it.kind === 'history' ? ICON.history : (it.kind === 'bookmark' ? ICON.bookmarks : (ICON[it.icon] || '')));
+      const cls = 'mi' + (i === active ? ' active' : '');
+      const hint = it.hint ? `<span class="hint">${esc(it.hint)}</span>` : '';
+      return `<button class="${cls}" data-i="${i}"><span class="ic">${ic}</span><span class="lb">${esc(it.label)}</span>${hint}</button>`;
+    }).join('') + '</div>';
+  }
+
+  window.__overlayActive = function(i){
+    document.querySelectorAll('.mi').forEach(el => el.classList.toggle('active', +el.dataset.i === i));
+  };
+
+  function renderFind(){
+    mode = 'find';
+    root.innerHTML = `<div class="card"><div class="find-wrap"><div id="find">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="fq" placeholder="在页面中查找" spellcheck="false" autocomplete="off" />
+      <button id="fprev" title="上一个 (Shift+Enter)">▲</button>
+      <button id="fnext" title="下一个 (Enter)">▼</button>
+      <button id="fclose" title="关闭 (Esc)">✕</button>
+    </div></div></div>`;
+    const input = document.getElementById('fq');
+    setTimeout(() => input.focus(), 30);
+    const query = () => { send({ cmd: 'find_query', text: input.value, back: false }); };
+    input.addEventListener('input', query);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        send({ cmd: 'find_next', text: input.value, back: e.shiftKey });
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        send({ cmd: 'overlay_close' });
+      }
+    });
+    document.getElementById('fnext').addEventListener('click', () => send({ cmd: 'find_next', text: input.value, back: false }));
+    document.getElementById('fprev').addEventListener('click', () => send({ cmd: 'find_next', text: input.value, back: true }));
+    document.getElementById('fclose').addEventListener('click', () => send({ cmd: 'overlay_close' }));
+  }
+
+
+  const DL_ICONS = {
+    folder: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4l2 2.5h8A1.5 1.5 0 0 1 20 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 3 17.5z"/></svg>',
+    trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>',
+  };
+  function fmtSize(n){
+    n = n || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+  function fileBadge(name){
+    const ext = ((name || '').split('.').pop() || '').toLowerCase();
+    const colors = { exe:'#3b82f6', msi:'#3b82f6', zip:'#f59e0b', rar:'#f59e0b', '7z':'#f59e0b', pdf:'#ef4444',
+      png:'#10b981', jpg:'#10b981', jpeg:'#10b981', gif:'#10b981', webp:'#10b981', json:'#0891b2', txt:'#64748b',
+      mp4:'#a855f7', mkv:'#a855f7', mp3:'#ec4899', wav:'#ec4899', apk:'#22c55e', iso:'#0ea5e9', dll:'#6366f1' };
+    return '<span class="ficon" style="background:' + (colors[ext] || '#64748b') + '">' + esc((ext || 'file').slice(0, 4)) + '</span>';
+  }
+  function renderDownloads(data){
+    mode = 'downloads';
+    items = data.items || [];
+    let html = '<div class="card"><div class="dl-head"><span class="dl-title">下载</span>' +
+      '<button class="dl-tool" data-dl-action="folder" title="打开下载文件夹">' + DL_ICONS.folder + '</button>' +
+      '<button class="dl-tool" data-dl-action="clear" title="清除全部下载记录">' + DL_ICONS.trash + '</button></div>';
+    if (!items.length) html += '<div style="color:var(--dim);font-size:12.5px;padding:16px 8px">暂无下载</div>';
+    for (const d of items) {
+      let sub;
+      if (d.state === 'downloading') sub = '下载中… 已接收 ' + fmtSize(d.size);
+      else if (d.state === 'done') sub = '<span class="dl-link" data-dl-open="' + d.id + '">打开文件</span><span class="dl-dot">·</span><span class="dl-link" data-dl-reveal="' + d.id + '">在文件夹中显示</span>';
+      else sub = '已取消';
+      const bar = d.state === 'downloading' ? '<div class="dlbar"><i></i></div>' : '';
+      html += '<div class="dl-item" data-dl-id="' + d.id + '" data-dl-state="' + esc(d.state) + '">' +
+        '<div class="dl-ico">' + fileBadge(d.name) + '</div>' +
+        '<div class="dl-main"><div class="dl-name">' + esc(d.name || d.path) + '</div>' + bar + '<div class="dl-sub">' + sub + '</div></div>' +
+        '<button class="dl-x" data-dl-remove="' + d.id + '" title="从列表中删除">✕</button></div>';
+    }
+    root.innerHTML = html + '</div>';
+  }
+  window.__overlay = function(data){
+    if (!data) return;
+    if (data.type === 'find') { renderFind(); return; }
+    if (data.type === 'downloads') { renderDownloads(data); return; }
+    renderList(data);
+  };
+
+
+  root.addEventListener('click', (e) => {
+    if (mode === 'downloads') {
+      const act = e.target.closest('[data-dl-action]');
+      if (act) { send({ cmd: 'overlay_action', action: act.dataset.dlAction === 'folder' ? 'dl_folder' : 'dl_clear', payload: null }); return; }
+      const op = e.target.closest('[data-dl-open]');
+      if (op) { send({ cmd: 'overlay_action', action: 'dl_open', payload: +op.dataset.dlOpen }); return; }
+      const rv = e.target.closest('[data-dl-reveal]');
+      if (rv) { send({ cmd: 'overlay_action', action: 'dl_reveal', payload: +rv.dataset.dlReveal }); return; }
+      const rm = e.target.closest('[data-dl-remove]');
+      if (rm) { send({ cmd: 'overlay_action', action: 'dl_remove', payload: +rm.dataset.dlRemove }); return; }
+      const it = e.target.closest('.dl-item');
+      if (it && it.dataset.dlState === 'done') { send({ cmd: 'overlay_action', action: 'dl_open', payload: +it.dataset.dlId }); return; }
+      return;
+    }
+    const mi = e.target.closest('.mi');
+    if (!mi) return;
+    const i = +mi.dataset.i;
+    const it = items[i];
+    if (!it) return;
+    if (mode === 'list' && (it.kind === 'action' || it.kind === 'history' || it.kind === 'bookmark' || it.url) && (it.action === undefined)) {
+      send({ cmd: 'overlay_action', action: 'suggest', payload: i });
+    } else {
+      send({ cmd: 'overlay_action', action: it.action || '', payload: it.payload ?? null });
+    }
+  });
+  root.addEventListener('mousemove', (e) => {
+    if (mode !== 'list') return;
+    const mi = e.target.closest('.mi');
+    if (!mi) return;
+    const i = +mi.dataset.i;
+    if (i !== window.__lastHover) {
+      window.__lastHover = i;
+      window.__overlayActive(i);
+      send({ cmd: 'suggest_hover', index: i });
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mode === 'list') send({ cmd: 'overlay_close' });
+  });
+  document.addEventListener('mousedown', (e) => {
+    if (!(e.target && e.target.closest && e.target.closest('.card'))) send({ cmd: 'overlay_close' });
+  }, true);
+  send({ cmd: 'overlay_ready' });
+})();
+</script>
+</body>
+</html>

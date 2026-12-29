@@ -1,0 +1,15 @@
+[package]
+name = "versoview_messages"
+version = "0.0.2"
+edition = "2021"
+license = "Apache-2.0 OR MIT"
+
+[dependencies]
+ipc-channel = "0.19"
+serde = { version = "1.0", features = ["derive"] }
+url = { version = "2.5.2", features = ["serde"] }
+headers = "0.4"
+http = "1"
+http-serde-ext = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+dpi = { version = "0.1", features = ["serde"] }

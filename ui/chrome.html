@@ -1,0 +1,966 @@
+<!doctype html>
+<html data-theme="dark">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --page:#0a0d15;
+  --orb1:rgba(58,134,255,.42);
+  --orb2:rgba(148,86,255,.34);
+  --orb3:rgba(32,199,190,.24);
+  --orb4:rgba(255,96,168,.18);
+  --text:#f3f6fb;
+  --dim:#a9b3c4;
+  --accent:#7db8ff;
+  --stroke:rgba(255,255,255,.16);
+  --stroke-2:rgba(255,255,255,.26);
+  --g1:rgba(255,255,255,.16);
+  --g2:rgba(255,255,255,.055);
+  --hi:rgba(255,255,255,.45);
+  --inner:rgba(255,255,255,.06);
+  --shadow:rgba(3,7,20,.42);
+  --row:rgba(255,255,255,.055);
+  --row-h:rgba(255,255,255,.10);
+  --hover:rgba(255,255,255,.10);
+  --input-bg:rgba(6,10,20,.30);
+  --danger:#ff8a8a;
+}
+html[data-theme="light"]{
+  --page:#e8eef7;
+  --orb1:rgba(96,160,255,.55);
+  --orb2:rgba(180,120,255,.42);
+  --orb3:rgba(70,210,196,.40);
+  --orb4:rgba(255,140,180,.34);
+  --text:#0f172a;
+  --dim:#48566a;
+  --accent:#0a66c2;
+  --stroke:rgba(255,255,255,.72);
+  --stroke-2:rgba(255,255,255,.95);
+  --g1:rgba(255,255,255,.64);
+  --g2:rgba(255,255,255,.36);
+  --hi:rgba(255,255,255,.95);
+  --inner:rgba(255,255,255,.35);
+  --shadow:rgba(30,50,90,.18);
+  --row:rgba(255,255,255,.52);
+  --row-h:rgba(255,255,255,.78);
+  --hover:rgba(15,30,60,.08);
+  --input-bg:rgba(255,255,255,.46);
+  --danger:#b3261e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--text);
+  font:13px/1.4 "Segoe UI Variable Text","Segoe UI","Microsoft YaHei",system-ui,sans-serif;user-select:none}
+body{
+  background:
+    radial-gradient(640px 300px at 12% -70%, var(--orb1), transparent 70%),
+    radial-gradient(560px 280px at 88% -60%, var(--orb2), transparent 70%),
+    radial-gradient(720px 420px at 18% 78%, var(--orb1), transparent 70%),
+    radial-gradient(680px 440px at 86% 66%, var(--orb2), transparent 72%),
+    radial-gradient(560px 380px at 52% 108%, var(--orb3), transparent 70%),
+    radial-gradient(360px 260px at 66% 30%, var(--orb4), transparent 72%),
+    var(--page);
+  background-attachment:fixed;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+#app{display:flex;flex-direction:column;height:100vh;position:relative}
+
+/* ---------- glass surfaces ---------- */
+.glass,.sheet,.tab.active,.bm{
+  position:relative;
+  background:linear-gradient(180deg, var(--g1), var(--g2));
+  -webkit-backdrop-filter:blur(20px) saturate(175%);
+  backdrop-filter:blur(20px) saturate(175%);
+  border:1px solid var(--stroke);
+  box-shadow:inset 0 1px 0 var(--hi), inset 0 -1px 0 var(--inner), 0 10px 26px var(--shadow);
+}
+.glass::before,.sheet::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(120deg, rgba(255,110,110,.09), transparent 28%, transparent 72%, rgba(110,170,255,.11));
+}
+
+/* ---------- titlebar / tab strip ---------- */
+#tabstrip{height:40px;display:flex;align-items:center;gap:6px;padding:0 8px}
+#tabs{display:flex;align-items:center;gap:6px;height:100%;min-width:0;flex:0 1 auto;overflow:hidden}
+.tab{display:flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 8px;min-width:70px;max-width:220px;
+  flex:0 1 220px;border-radius:16px;border:1px solid transparent;color:var(--dim);
+  transition:background .15s ease,border-color .15s ease,box-shadow .15s ease;position:relative}
+.tab:hover{background:var(--hover)}
+.tab.active{color:var(--text);border-color:var(--stroke-2);flex-basis:236px}
+.tab.dragging{opacity:.55}
+.tab.drop{border-color:var(--accent)}
+.fav{flex:0 0 18px;width:18px;height:18px;border-radius:50%;
+  background:conic-gradient(from 210deg,#4da3ff,#7b5cff,#3dd6c6,#4da3ff);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:650;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 1px 4px rgba(0,0,0,.25)}
+.fav img{width:100%;height:100%;object-fit:cover;display:block}
+.fav.priv{background:rgba(120,120,130,.55)}
+.ttl{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;letter-spacing:.1px}
+.x{flex:0 0 20px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--dim);opacity:.8}
+.x:hover{background:var(--hover);color:var(--text);opacity:1}
+#newtab-btn{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:19px;color:var(--dim);flex:0 0 auto;transition:background .15s ease,color .15s ease}
+#newtab-btn:hover{background:var(--hover);color:var(--text)}
+.brand{margin-left:auto;font-size:11px;color:var(--dim);letter-spacing:.5px;white-space:nowrap;padding-right:4px}
+.brand b{color:var(--accent);font-weight:650}
+.win-btns{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.win-btn{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--dim);
+  transition:background .15s ease,color .15s ease}
+.win-btn:hover{background:var(--hover);color:var(--text)}
+.win-btn.close:hover{background:#e81123;color:#fff}
+
+/* ---------- toolbar ---------- */
+#toolbar{height:48px;display:flex;align-items:center;gap:8px;padding:4px 10px 6px}
+.nav-group{display:flex;align-items:center;gap:2px;height:38px;padding:0 4px;border-radius:20px;flex:0 0 auto}
+.nav-group button{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:var(--dim);transition:background .15s ease,color .15s ease}
+.nav-group button:hover:not(:disabled){background:var(--hover);color:var(--text)}
+.nav-group button:disabled{opacity:.32;cursor:default}
+.omnibox{flex:1;height:38px;display:flex;align-items:center;gap:8px;border-radius:20px;padding:0 5px 0 13px;min-width:0;
+  transition:border-color .15s ease,box-shadow .15s ease}
+.omnibox:focus-within{border-color:rgba(125,184,255,.75);
+  box-shadow:inset 0 1px 0 var(--hi), 0 0 0 2px rgba(125,184,255,.28), 0 10px 26px var(--shadow)}
+.lock{color:var(--dim);display:flex;flex:0 0 auto}
+#address{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--text);font-size:13.5px;
+  letter-spacing:.1px;user-select:text;caret-color:var(--accent)}
+#address::placeholder{color:var(--dim)}
+#zoom-badge{flex:0 0 auto;font-size:11.5px;color:var(--accent);padding:2px 7px;border-radius:8px;background:var(--row);display:none}
+#zoom-badge.on{display:inline-block}
+#star-btn{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:var(--dim);flex:0 0 auto}
+#star-btn:hover{background:var(--hover);color:var(--text)}
+#star-btn.on{color:#ffd166}
+.icon-btn{width:38px;height:38px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+  color:var(--dim);flex:0 0 auto;transition:color .15s ease}
+.icon-btn:hover{color:var(--text)}
+
+/* ---------- bookmark bar ---------- */
+#bookmarkbar{height:34px;display:flex;align-items:center;gap:6px;padding:0 10px 4px;overflow:hidden}
+.bm{height:28px;display:flex;align-items:center;gap:7px;padding:0 10px;border-radius:12px;font-size:12.5px;
+  color:var(--text);max-width:190px;flex:0 0 auto;border:1px solid transparent;background:transparent;box-shadow:none}
+.bm:hover{border-color:var(--stroke);background:var(--row-h)}
+.bm .bm-ic{width:16px;height:16px;border-radius:50%;flex:0 0 16px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:conic-gradient(from 210deg,#4da3ff,#7b5cff,#3dd6c6,#4da3ff);color:#fff;font-size:10px;font-weight:650}
+.bm .bm-ic img{width:100%;height:100%;object-fit:cover}
+.bm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bm-empty{color:var(--dim);font-size:12px}
+#bookmarkbar[hidden]{display:none}
+
+/* ---------- vertical tabs ---------- */
+body.vtabs #tabstrip{position:absolute;left:0;top:0;bottom:0;width:244px;height:100vh;flex-direction:column;
+  align-items:stretch;gap:6px;padding:8px 6px 8px;z-index:6;border-right:1px solid var(--stroke);
+  background:linear-gradient(180deg, var(--g1), var(--g2));-webkit-backdrop-filter:blur(18px) saturate(160%);
+  backdrop-filter:blur(18px) saturate(160%)}
+body.vtabs #tabs{flex-direction:column;flex:1 1 auto;width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;
+  align-items:stretch;gap:4px;height:auto}
+body.vtabs .tab{flex:0 0 auto;width:100%;max-width:100%;height:34px;flex-basis:34px}
+body.vtabs .tab.active{flex-basis:34px}
+body.vtabs #newtab-btn{width:100%;height:32px;border-radius:12px}
+body.vtabs #toolbar{margin-left:244px}
+body.vtabs #bookmarkbar{margin-left:244px}
+body.vtabs #panel{left:244px}
+body.vtabs .brand{display:none}
+body.vtabs .win-btns{margin-top:auto;flex-direction:row;justify-content:flex-end;padding-top:4px}
+
+/* ---------- floating glass panel ---------- */
+#panel{position:absolute;left:0;right:0;bottom:0;z-index:20;display:flex;padding:8px 14px 14px;background:transparent}
+#panel[hidden]{display:none}
+.sheet{flex:1;display:flex;flex-direction:column;min-width:0;border-radius:26px;overflow:hidden;
+  -webkit-backdrop-filter:blur(24px) saturate(175%);backdrop-filter:blur(24px) saturate(175%)}
+#panel-head{display:flex;align-items:center;gap:10px;padding:16px 20px 12px}
+#panel-title{margin:0;font-size:18px;font-weight:650;letter-spacing:.2px;flex:1}
+#panel-close{width:32px;height:32px;border-radius:50%;color:var(--dim);font-size:13px;display:flex;align-items:center;justify-content:center}
+#panel-close:hover{background:var(--hover);color:var(--text)}
+#panel-body{flex:1;overflow:auto;padding:4px 18px 20px;user-select:text}
+
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--row);
+  margin-bottom:8px;cursor:pointer;border:1px solid transparent;transition:background .12s ease,border-color .12s ease}
+.row:hover{border-color:var(--stroke);background:var(--row-h)}
+.row.dl{cursor:default}
+.row-dot{flex:0 0 28px;width:28px;height:28px;border-radius:10px;
+  background:conic-gradient(from 210deg,#4da3ff,#7b5cff,#3dd6c6,#4da3ff);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:650;font-size:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.row-main{flex:1;min-width:0}
+.row-title{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-sub{font-size:11.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.row-btn{flex:0 0 auto;font-size:12px;color:var(--dim);padding:5px 10px;border-radius:10px;border:1px solid transparent}
+.row-btn:hover{background:var(--hover);border-color:var(--stroke);color:var(--text)}
+.empty{color:var(--dim);padding:26px 8px;font-size:13.5px}
+.hint-line{color:var(--dim);font-size:12px;padding:0 2px 12px}
+.notice{background:rgba(77,163,255,.16);border:1px solid rgba(125,184,255,.36);color:var(--text);border-radius:12px;
+  padding:8px 12px;font-size:12.5px;margin-bottom:12px}
+.toolbar-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 2px;gap:10px}
+#panel-filter{min-width:150px;padding:6px 10px;font-size:12.5px;border-radius:10px}
+#panel-body .day-sep{font-size:12px;color:var(--dim);padding:10px 4px 6px;letter-spacing:.3px}
+.btn{padding:7px 14px;border-radius:12px;background:var(--row);border:1px solid var(--stroke);font-size:12.5px;
+  transition:background .12s ease}
+.btn:hover{background:var(--row-h)}
+.btn.danger{color:var(--danger)}
+
+.field{display:flex;align-items:center;gap:16px;padding:13px 2px;border-bottom:1px solid var(--stroke);max-width:680px}
+.field label{flex:0 0 150px;font-size:13px;color:var(--dim)}
+.field .ctl{flex:1;display:flex;justify-content:flex-end}
+select,input[type=text]{background:var(--input-bg);border:1px solid var(--stroke);color:var(--text);
+  padding:8px 12px;border-radius:12px;font:inherit;outline:none;min-width:190px;transition:border-color .15s ease}
+select:focus,input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(125,184,255,.22)}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+
+.kbd-list{display:grid;grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));gap:8px 18px;margin-top:6px;padding-bottom:8px}
+.kbd-item{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--dim)}
+.kbd-item kbd{background:var(--row);border:1px solid var(--stroke);border-radius:8px;padding:2px 8px;font-family:inherit;font-size:11.5px;color:var(--text);white-space:nowrap}
+.section-title{font-size:13px;color:var(--dim);margin:18px 0 6px;font-weight:600}
+
+.spin{display:inline-block;width:10px;height:10px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;
+  border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:rgba(18,22,34,.92);
+  color:#fff;padding:9px 16px;border-radius:12px;font-size:12.5px;box-shadow:0 10px 28px rgba(0,0,0,.4);
+  max-width:76vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:0;pointer-events:none;
+  transition:opacity .25s ease}
+#toast.on{opacity:1}
+.dlbar{height:4px;border-radius:3px;background:var(--row);overflow:hidden;margin-top:6px}
+.dlbar i{display:block;height:100%;width:38%;border-radius:3px;background:linear-gradient(90deg,#4da3ff,#7b5cff);
+  animation:dlmove 1.2s ease-in-out infinite alternate}
+@keyframes dlmove{from{transform:translateX(-40%)}to{transform:translateX(210%)}}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--stroke);border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:var(--stroke-2)}
+
+#menu-btn.dl-active{color:#4da3ff}
+#menu-btn.dl-active svg{animation:dlbob 1.3s ease-in-out infinite}
+@keyframes dlbob{0%,100%{transform:translateY(-1.2px);opacity:.7}50%{transform:translateY(1.2px);opacity:1}}
+
+#account-btn.signed{padding:2px}
+#account-btn .avatar{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+  background:linear-gradient(140deg,#5db2ff,#7b5cff 60%,#3dd6c6);color:#fff;font-size:13px;font-weight:700}
+
+/* ---------- Edge 风格：下载浮层 / 历史页面 ---------- */
+#panel.flyout{left:auto;right:14px;bottom:auto;width:430px;padding:0}
+#panel.flyout .sheet{border-radius:18px;border:1px solid var(--stroke)}
+#panel.flyout #panel-head{padding:14px 12px 6px 18px}
+#panel.flyout #panel-title{font-size:15px}
+#panel.flyout #panel-body{padding:0 8px 10px}
+#panel.page{left:0;right:0;padding:16px 22px 22px}
+#panel.page .sheet{max-width:980px;margin:0 auto;border-radius:22px}
+.dl-tools{display:flex;justify-content:flex-end;gap:4px;padding:0 6px 2px}
+.dl-tool{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--dim)}
+.dl-tool:hover{background:var(--hover);color:var(--text)}
+.dl-item{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;cursor:pointer}
+.dl-item:hover{background:var(--hover)}
+.dl-ico{flex:0 0 32px;width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+.ficon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:700;color:#fff;letter-spacing:.3px;text-transform:uppercase}
+.dl-main{flex:1;min-width:0}
+.dl-name{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-sub{font-size:12px;color:var(--dim);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-link{color:#4da3ff;cursor:pointer}
+.dl-link:hover{text-decoration:underline}
+.dl-dot{color:var(--dim);margin:0 6px}
+.dl-x{width:26px;height:26px;border-radius:8px;color:var(--dim);opacity:0;font-size:12px;flex:0 0 auto}
+.dl-item:hover .dl-x{opacity:1}
+.dl-x:hover{background:var(--hover);color:var(--text)}
+.dlbar{height:3px;border-radius:2px;background:var(--stroke);overflow:hidden;margin-top:6px}
+.dlbar i{display:block;height:100%;width:32%;background:linear-gradient(90deg,#4da3ff,#7b5cff);animation:dlslide 1.2s linear infinite}
+@keyframes dlslide{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
+.hr{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;cursor:pointer}
+.hr:hover{background:var(--hover)}
+.hf{flex:0 0 30px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:650;background:var(--row);color:var(--text);overflow:hidden}
+.hm{flex:1;min-width:0}
+.ht{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hu{font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.htime{font-size:12px;color:var(--dim);flex:0 0 auto}
+.hx{width:26px;height:26px;border-radius:8px;color:var(--dim);opacity:0;flex:0 0 auto}
+.hr:hover .hx{opacity:1}
+.hx:hover{background:var(--hover);color:var(--text)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="tabstrip">
+    <div id="tabs"></div>
+    <button id="newtab-btn" title="新建标签页 (Ctrl+T)">+</button>
+    <div class="brand"><b>Edge</b> · Rust</div>
+    <div class="win-btns">
+      <button class="win-btn" id="win-min" title="最小化"></button>
+      <button class="win-btn" id="win-max" title="最大化 / 还原"></button>
+      <button class="win-btn close" id="win-close" title="关闭"></button>
+    </div>
+  </div>
+  <div id="toolbar">
+    <div class="glass nav-group">
+      <button id="btn-back" title="后退 (Alt+←)"></button>
+      <button id="btn-fwd" title="前进 (Alt+→)"></button>
+      <button id="btn-reload" title="刷新 (F5)"></button>
+      <button id="btn-home" title="主页"></button>
+    </div>
+    <div class="glass omnibox">
+      <span class="lock" id="lock"></span>
+      <input id="address" spellcheck="false" autocomplete="off" placeholder="搜索或输入网址" />
+      <span id="zoom-badge"></span>
+      <button id="star-btn" title="添加收藏 (Ctrl+D)"></button>
+    </div>
+    <button class="glass icon-btn" id="account-btn" title="账户"></button>
+    <button class="glass icon-btn" id="menu-btn" title="菜单"></button>
+  </div>
+  <div id="bookmarkbar" hidden></div>
+
+  <div id="toast"></div>
+  <div id="panel" hidden>
+    <div class="sheet">
+      <div id="panel-head"><h2 id="panel-title"></h2><button id="panel-close" title="关闭 (Esc)">✕</button></div>
+      <div id="panel-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = (s) => document.querySelector(s);
+  const ICON = {
+    back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>',
+    fwd: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>',
+    reload: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
+    stop: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>',
+    home: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>',
+    lock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+    star: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z"/></svg>',
+    starOn: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z"/></svg>',
+    menu: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
+    user: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c1.2-3.6 4-5.4 7.2-5.4S18 16.4 19.2 20"/></svg>',
+    folder: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4l2 2.5h8A1.5 1.5 0 0 1 20 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 3 17.5z"/></svg>',
+    trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>',
+    download: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 11.5L12 16l4.5-4.5"/><path d="M5 19h14"/></svg>',
+    min: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 6h10"/></svg>',
+    max: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.2" y="1.2" width="9.6" height="9.6" rx="1.5"/></svg>',
+    close: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg>',
+  };
+
+  let state = null;
+  let activeIdx = 0;
+
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const send = (o) => { try { window.ipc.postMessage(JSON.stringify(o)); } catch(e){} };
+  document.addEventListener('mousedown', (e) => {
+    if (e.target && e.target.id === 'address') return;
+    send({ cmd: 'overlay_close' });
+  }, true);
+  const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function resolveTheme(){
+    const t = (state && state.settings && state.settings.theme) || 'dark';
+    if (t === 'system') return (media && media.matches) ? 'dark' : 'light';
+    return t;
+  }
+
+  function renderTabs(){
+    const host = $('#tabs');
+    host.innerHTML = state.tabs.map(t => {
+      const initial = (t.host || t.title || '?').trim().charAt(0).toUpperCase() || '·';
+      let fav;
+      if (t.loading) fav = '<span class="spin"></span>';
+      else if (t.favicon) fav = `<img src="${esc(t.favicon)}" onerror="this.parentNode.classList.add('noimg');this.remove()" />`;
+      else fav = '';
+      const cls = 'fav' + (t.private ? ' priv' : '');
+      return `<div class="tab${t.active ? ' active' : ''}" data-id="${t.id}" draggable="true"
+          title="${esc(t.title)} · ${esc(t.url)}">
+        <span class="${cls}">${fav}${fav.startsWith('<img') ? '' : esc(t.private ? '🕶' : initial)}</span>
+        <span class="ttl">${esc(t.title)}</span>
+        <button class="x" data-close="${t.id}" title="关闭标签页">✕</button>
+      </div>`;
+    }).join('');
+  }
+
+  function renderBookmarkBar(){
+    const bar = $('#bookmarkbar');
+    const show = state.settings && state.settings.show_bookmark_bar;
+    if (!show) { bar.hidden = true; return; }
+    bar.hidden = false;
+    const list = state.bookmarks || [];
+    if (!list.length) {
+      bar.innerHTML = '<span class="bm-empty">收藏夹栏为空 · 点击地址栏 ☆ 收藏页面，或到「更多 → 收藏夹」从 Edge 导入</span>';
+      return;
+    }
+    bar.innerHTML = list.map(b => {
+      const initial = (charOrDot(b.title || b.host || '?')) || '·';
+      return `<button class="bm glass" data-bm-url="${esc(b.url)}" title="${esc(b.title)} · ${esc(b.url)}">
+        <span class="bm-ic"><img src="https://${esc(b.host || '')}/favicon.ico" onerror="this.remove()" />${esc(initial)}</span>
+        <span>${esc(b.title || b.url)}</span>
+      </button>`;
+    }).join('');
+  }
+  function charOrDot(s){ return String(s).trim().charAt(0).toUpperCase(); }
+
+  function renderNav(){
+    $('#btn-back').disabled = !state.canBack;
+    $('#btn-fwd').disabled = !state.canForward;
+    $('#btn-reload').innerHTML = state.loading ? ICON.stop : ICON.reload;
+    const addr = $('#address');
+    if (document.activeElement !== addr) {
+      addr.value = (state.url === 'edge://newtab') ? '' : state.url;
+    }
+    const star = $('#star-btn');
+    star.innerHTML = state.bookmarked ? ICON.starOn : ICON.star;
+    star.classList.toggle('on', !!state.bookmarked);
+    const z = state.zoom || 1;
+    const badge = $('#zoom-badge');
+    if (Math.abs(z - 1) > 0.001) { badge.textContent = Math.round(z * 100) + '%'; badge.classList.add('on'); }
+    else badge.classList.remove('on');
+    document.title = state.title ? state.title + ' - Edge · Rust' : 'Edge · Rust';
+    const acc = state.account || {};
+    const ab = $('#account-btn');
+    if (acc.loggedIn) {
+      const label = (acc.name || acc.email || '?').trim();
+      ab.innerHTML = '<span class="avatar">' + esc(label.charAt(0).toUpperCase()) + '</span>';
+      ab.title = label + (acc.email ? ' · ' + acc.email : '') + (acc.lastSync ? ' · 已同步' : '');
+      ab.classList.add('signed');
+    } else {
+      ab.innerHTML = ICON.user;
+      ab.title = '未登录 Microsoft 账户';
+      ab.classList.remove('signed');
+    }
+    const dl = (state.downloads || []).filter(d => d.state === 'downloading');
+    const mb = $('#menu-btn');
+    if (dl.length) {
+      const total = dl.reduce((a, d) => a + (d.size || 0), 0);
+      mb.dataset.mode = 'download';
+      mb.classList.add('dl-active');
+      mb.title = '正在下载 ' + dl.length + ' 个文件 · ' + fmtSize(total);
+      mb.innerHTML = ICON.download;
+    } else {
+      mb.dataset.mode = 'menu';
+      mb.classList.remove('dl-active');
+      mb.title = '菜单';
+      mb.innerHTML = ICON.menu;
+    }
+  }
+
+  function fmtTime(ts){
+    if (!ts) return '';
+    const d = new Date(ts * 1000);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function dayLabel(ts){
+    const d = new Date((ts || 0) * 1000);
+    const now = new Date();
+    const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    const y = new Date(now.getTime() - 86400000);
+    const pad = (n) => String(n).padStart(2, '0');
+    if (same(d, now)) return '今天';
+    if (same(d, y)) return '昨天';
+    const wk = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${wk}`;
+  }
+
+  function historyGrouped(list){
+    let out = '';
+    let last = null;
+    for (const h of list) {
+      const lbl = dayLabel(h.ts);
+      if (lbl !== last) {
+        out += `<div class="day-sep">${esc(lbl)}</div>`;
+        last = lbl;
+      }
+      out += historyRow(h);
+    }
+    return out;
+  }
+
+  function fmtClock(ts){
+    const d = new Date((ts || 0) * 1000);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function historyRow(h){
+    const initial = (h.host || h.title || '?').trim().charAt(0).toUpperCase() || '·';
+    let host = h.host || '';
+    try { if (!host) host = new URL(h.url).host; } catch(e) {}
+    return `<div class="hr" data-url="${esc(h.url)}">
+      <span class="hf">${esc(initial)}</span>
+      <div class="hm">
+        <div class="ht">${esc(h.title || h.url)}</div>
+        <div class="hu">${esc(host)}</div>
+      </div>
+      <span class="htime">${fmtClock(h.ts)}</span>
+      <button class="hx" data-remove-history="${esc(h.url)}" title="从历史记录中删除">✕</button>
+    </div>`;
+  }
+
+  function bookmarkRow(b){
+    const initial = (b.host || b.title || '?').trim().charAt(0).toUpperCase() || '·';
+    return `<div class="row" data-url="${esc(b.url)}">
+      <div class="row-dot">${esc(initial)}</div>
+      <div class="row-main">
+        <div class="row-title">${esc(b.title)}</div>
+        <div class="row-sub">${esc(b.url)}</div>
+      </div>
+      <button class="row-btn" data-newtab="1">新标签页打开</button>
+      <button class="row-btn" data-remove-bookmark="${b.id}" title="删除收藏">删除</button>
+    </div>`;
+  }
+
+  function fmtSize(n){
+    if (!n) return '0 B';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1024 * 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
+    return (n / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+  }
+
+  function fileBadge(name){
+    const ext = ((name || '').split('.').pop() || '').toLowerCase();
+    const colors = { exe:'#3b82f6', msi:'#3b82f6', zip:'#f59e0b', rar:'#f59e0b', '7z':'#f59e0b', pdf:'#ef4444',
+      png:'#10b981', jpg:'#10b981', jpeg:'#10b981', gif:'#10b981', webp:'#10b981', json:'#0891b2', txt:'#64748b',
+      mp4:'#a855f7', mkv:'#a855f7', mp3:'#ec4899', wav:'#ec4899', apk:'#22c55e', iso:'#0ea5e9', dll:'#6366f1' };
+    const label = (ext || 'file').slice(0, 4);
+    return `<span class="ficon" style="background:${colors[ext] || '#64748b'}">${esc(label)}</span>`;
+  }
+
+  function downloadRow(d){
+    const name = d.filename || d.url;
+    let sub = '';
+    if (d.state === 'downloading') sub = '下载中… 已接收 ' + fmtSize(d.size || 0);
+    else if (d.state === 'done') sub = `<span class="dl-link" data-open-download="${d.id}">打开文件</span><span class="dl-dot">·</span><span class="dl-link" data-reveal-download="${d.id}">在文件夹中显示</span>`;
+    else sub = '已取消';
+    const bar = d.state === 'downloading' ? '<div class="dlbar"><i></i></div>' : '';
+    return `<div class="dl-item" data-dl-id="${d.id}" data-dl-state="${esc(d.state)}">
+      <div class="dl-ico">${fileBadge(name)}</div>
+      <div class="dl-main"><div class="dl-name">${esc(name)}</div>${bar}<div class="dl-sub">${sub}</div></div>
+      <button class="dl-x" data-remove-download="${d.id}" title="从列表中删除">✕</button>
+    </div>`;
+  }
+
+  function extensionRow(x){
+    const on = x.enabled !== false;
+    const toggle = on
+      ? `<button class="row-btn" data-disable-ext="${esc(x.folder)}">禁用</button>`
+      : `<button class="row-btn" data-enable-ext="${esc(x.folder)}">启用</button>`;
+    return `<div class="row dl" style="${on ? '' : 'opacity:.62'}">
+      <div class="row-dot">${esc((x.name || '?').charAt(0))}</div>
+      <div class="row-main">
+        <div class="row-title">${esc(x.name)} <span style="color:var(--dim);font-size:11.5px">${esc(x.version ? 'v' + x.version : '')}</span>${on ? '' : ' <span style="color:var(--dim);font-size:11.5px">· 已禁用</span>'}</div>
+        <div class="row-sub">${esc(x.description || x.folder)}</div>
+      </div>
+      ${toggle}
+      <button class="row-btn" data-remove-ext="${esc(x.folder)}">移除</button>
+    </div>`;
+  }
+
+  function accountPanelHtml(){
+    const acc = (state && state.account) || {};
+    const mc = state && state.msCode;
+    let html = '';
+    if (acc.loggedIn) {
+      html += `<div class="field"><label>已登录账户</label><div class="ctl" style="font-size:13px"><b>${esc(acc.name || '')}</b> <span style="color:var(--dim)">${esc(acc.email || '')}</span></div></div>
+        <div class="field"><label>最近同步</label><div class="ctl" style="color:var(--dim);font-size:12.5px">${acc.lastSync ? new Date(acc.lastSync * 1000).toLocaleString() : '尚未同步'}</div></div>
+        <div class="field"><label>同步收藏夹与历史记录<br><span style="color:var(--dim);font-size:11.5px">通过 OneDrive 应用文件夹 edge-rs-sync.json</span></label><div class="ctl">
+          <button class="btn" id="ms-sync">立即同步</button>
+          <button class="btn danger" id="ms-logout" style="margin-left:8px">退出登录</button></div></div>`;
+    } else {
+      html += `<div class="field"><label>使用 Microsoft 账户登录后可同步收藏夹与历史记录</label><div class="ctl">
+        <button class="btn" id="ms-login">使用 Microsoft 账户登录</button></div></div>`;
+      if (mc && mc.code) {
+        html += `<div class="field"><label>登录代码</label><div class="ctl"><b style="font-size:18px;letter-spacing:2px">${esc(mc.code)}</b>
+          <span style="color:var(--dim);font-size:12px;margin-left:10px">在 ${esc(mc.uri)} 输入此代码</span></div></div>`;
+      }
+    }
+    return html;
+  }
+
+  function settingsHtml(s){
+    const engine = s.search_engine || 'bing';
+    const opts = [['bing','Bing'],['baidu','百度'],['google','Google'],['duckduckgo','DuckDuckGo'],['bilibili','哔哩哔哩'],['github','GitHub']];
+    const sel = opts.map(([v,l]) => `<option value="${v}"${v === engine ? ' selected' : ''}>${l}</option>`).join('');
+    const theme = s.theme || 'dark';
+    const pmode = s.proxy_mode || 'auto';
+    return accountPanelHtml() + `
+      <div class="field"><label>搜索引擎</label><div class="ctl">
+        <select id="set-engine">${sel}</select></div></div>
+      <div class="field"><label>主页</label><div class="ctl">
+        <input type="text" id="set-homepage" spellcheck="false" value="${esc(s.homepage || 'edge://newtab')}" /></div></div>
+      <div class="field"><label>启动时恢复标签页</label><div class="ctl">
+        <input type="checkbox" id="set-restore" ${s.restore_session ? 'checked' : ''} /></div></div>
+      <div class="field"><label>显示收藏夹栏</label><div class="ctl">
+        <input type="checkbox" id="set-bar" ${s.show_bookmark_bar ? 'checked' : ''} /></div></div>
+      <div class="field"><label>标签页布局</label><div class="ctl">
+        <select id="set-tab-layout">
+          <option value="horizontal"${(s.tab_layout || 'horizontal') === 'horizontal' ? ' selected' : ''}>顶部横排</option>
+          <option value="vertical"${s.tab_layout === 'vertical' ? ' selected' : ''}>左侧竖排</option>
+        </select></div></div>
+      <div class="field"><label>界面主题</label><div class="ctl">
+        <select id="set-theme">
+          <option value="dark"${theme === 'dark' ? ' selected' : ''}>深色</option>
+          <option value="light"${theme === 'light' ? ' selected' : ''}>浅色</option>
+          <option value="system"${theme === 'system' ? ' selected' : ''}>跟随系统</option>
+        </select></div></div>
+      <div class="field"><label>代理模式</label><div class="ctl">
+        <select id="set-proxy-mode">
+          <option value="auto"${pmode === 'auto' ? ' selected' : ''}>自动分流（国内直连 / 国外走代理）</option>
+          <option value="global"${pmode === 'global' ? ' selected' : ''}>全局代理</option>
+          <option value="direct"${pmode === 'direct' ? ' selected' : ''}>全部直连</option>
+        </select></div></div>
+      <div class="field"><label>上游代理地址</label><div class="ctl">
+        <input type="text" id="set-proxy-server" spellcheck="false" value="${esc(s.proxy_server || '')}" placeholder="例如 127.0.0.1:7877" /></div></div>
+      <div class="field"><label>跟踪防护（拦截常见广告/追踪域名）</label><div class="ctl">
+        <input type="checkbox" id="set-block-trackers" ${s.block_trackers !== false ? 'checked' : ''} />
+        <span style="color:var(--dim);font-size:12px;margin-left:8px">已拦截 ${state && state.blockedCount ? state.blockedCount : 0} 次</span></div></div>
+      <div class="field" style="border-bottom:0"><label>数据位置</label><div class="ctl" style="color:var(--dim);font-size:12px">%APPDATA%\\edge-rs\\state.json</div></div>
+      <div class="section-title">键盘快捷键</div>
+      <div class="kbd-list">
+        <div class="kbd-item"><span>新建 / 关闭标签页</span><span><kbd>Ctrl+T</kbd> <kbd>Ctrl+W</kbd></span></div>
+        <div class="kbd-item"><span>切换标签页</span><span><kbd>Ctrl+Tab</kbd> <kbd>Ctrl+1~9</kbd></span></div>
+        <div class="kbd-item"><span>恢复刚关闭的标签页</span><span><kbd>Ctrl+Shift+T</kbd></span></div>
+        <div class="kbd-item"><span>聚焦地址栏</span><span><kbd>Ctrl+L</kbd></span></div>
+        <div class="kbd-item"><span>刷新 / 停止</span><span><kbd>Ctrl+R</kbd> <kbd>F5</kbd></span></div>
+        <div class="kbd-item"><span>后退 / 前进</span><span><kbd>Alt+←</kbd> <kbd>Alt+→</kbd></span></div>
+        <div class="kbd-item"><span>页面内查找</span><span><kbd>Ctrl+F</kbd></span></div>
+        <div class="kbd-item"><span>放大 / 缩小 / 重置</span><span><kbd>Ctrl+加号</kbd> <kbd>Ctrl+减号</kbd> <kbd>Ctrl+0</kbd></span></div>
+        <div class="kbd-item"><span>收藏当前页</span><span><kbd>Ctrl+D</kbd></span></div>
+        <div class="kbd-item"><span>打印当前页</span><span><kbd>Ctrl+P</kbd></span></div>
+      </div>
+    `;
+  }
+
+  function renderPanel(){
+    const panel = $('#panel');
+    const p = state.panel;
+    if (!p || p === 'downloads') { panel.hidden = true; return; }
+    panel.hidden = false;
+    panel.classList.toggle('flyout', p === 'downloads' || p === 'account');
+    panel.classList.toggle('page', p === 'history');
+    panel.style.top = (state.settings && state.settings.show_bookmark_bar ? 122 : 88) + 'px';
+    const titles = { history: '历史记录', bookmarks: '收藏夹', downloads: '下载', extensions: '扩展', settings: '设置', account: 'Microsoft 账户' };
+    $('#panel-title').textContent = titles[p] || p;
+    const body = $('#panel-body');
+    if (p === 'history') {
+      body.innerHTML = state.history.length
+        ? `<div class="toolbar-row"><span style="display:flex;gap:8px;align-items:center;flex:1">
+               <input type="text" id="panel-filter" placeholder="搜索历史记录" spellcheck="false" style="flex:1;min-width:220px" />
+             </span>
+             <span style="display:flex;gap:8px;align-items:center">
+               <span style="color:var(--dim);font-size:12.5px">共 ${state.history.length} 条</span>
+               <button class="btn" id="export-history">导出为 HTML</button>
+               <button class="btn danger" id="clear-history">清除浏览数据</button>
+             </span></div>` + historyGrouped(state.history)
+        : '<div class="empty">暂无历史记录。浏览网页后会自动记录在这里。</div>';
+    } else if (p === 'bookmarks') {
+      body.innerHTML = state.bookmarks.length
+        ? `<div class="toolbar-row"><span style="color:var(--dim);font-size:12.5px">共 ${state.bookmarks.length} 个收藏</span>
+             <span style="display:flex;gap:8px;align-items:center">
+               <input type="text" id="panel-filter" placeholder="筛选收藏" spellcheck="false" />
+               <button class="btn" id="export-bookmarks">导出为 HTML</button>
+               <button class="btn" id="import-bookmarks">从 Edge 导入书签</button>
+             </span></div>` + state.bookmarks.map(bookmarkRow).join('')
+        : `<div class="toolbar-row"><span style="color:var(--dim);font-size:12.5px">还没有收藏</span>
+             <button class="btn" id="import-bookmarks">从 Edge 导入书签</button></div>
+           <div class="empty">暂无收藏。点击地址栏右侧的 ☆ 或按 Ctrl+D 收藏当前页面。</div>`;
+    } else if (p === 'downloads') {
+      const list = state.downloads || [];
+      const tools = `<div class="dl-tools">
+        <button class="dl-tool" id="dl-folder" title="打开下载文件夹">${ICON.folder}</button>
+        <button class="dl-tool" id="clear-downloads" title="清除全部下载记录">${ICON.trash}</button>
+      </div>`;
+      body.innerHTML = list.length
+        ? tools + list.map(downloadRow).join('')
+        : tools + '<div class="empty">暂无下载</div>';
+    } else if (p === 'extensions') {
+      const list = state.extensions || [];
+      body.innerHTML = `
+        <div class="toolbar-row">
+          <span style="color:var(--dim);font-size:12.5px">已安装 ${list.length} 个扩展 · 目录：${esc(state.extensionsDir || '')}</span>
+          <span style="display:flex;gap:8px">
+            <button class="btn" id="ext-pick">加载已解压的扩展程序</button>
+            <button class="btn" id="ext-open">打开扩展目录</button>
+          </span>
+        </div>
+        <div class="hint-line">把解压后的 Chrome / Edge 扩展文件夹（根目录需有 manifest.json）加载进来；加载、禁用/启用或移除后重启浏览器生效。</div>
+        ${list.length ? list.map(extensionRow).join('') : '<div class="empty">还没有安装扩展。</div>'}
+      `;
+    } else if (p === 'account') {
+      body.innerHTML = accountPanelHtml();
+    } else if (p === 'settings') {
+      body.innerHTML = settingsHtml(state.settings || {});
+    }
+    if (state.notice && body.firstChild) {
+      body.insertAdjacentHTML('afterbegin', `<div class="notice">${esc(state.notice)}</div>`);
+    }
+  }
+
+  let msPollTimer = null;
+  function syncAccountPoll(s){
+    if (s.msCode && s.msCode.code) {
+      if (!msPollTimer) {
+        msPollTimer = setInterval(() => {
+          if (state && state.msCode) send({ cmd: 'ms_login_poll' });
+          else { clearInterval(msPollTimer); msPollTimer = null; }
+        }, 4000);
+      }
+    } else if (msPollTimer) {
+      clearInterval(msPollTimer);
+      msPollTimer = null;
+    }
+    if (s.account && s.account.loggedIn && !autoSyncTimer) {
+      autoSyncTimer = setInterval(() => send({ cmd: 'ms_sync' }), 300000);
+    }
+  }
+  let autoSyncTimer = null;
+
+  window.__edge = function(s){
+    state = s;
+    window.__edgeState = s;
+    syncAccountPoll(s);
+    document.documentElement.dataset.theme = resolveTheme();
+    document.body.classList.toggle('vtabs', (s.settings && s.settings.tab_layout) === 'vertical');
+    renderTabs();
+    renderNav();
+    renderBookmarkBar();
+    renderPanel();
+    if (s.notice) showToast(s.notice);
+    if (s.focusAddress) {
+      setTimeout(() => { const a = $('#address'); a.focus(); a.select(); }, 0);
+    }
+  };
+  let toastTimer = null;
+  function showToast(msg){
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('on'), 4200);
+  }
+  if (media) {
+    const onChange = () => { if (state) document.documentElement.dataset.theme = resolveTheme(); };
+    if (media.addEventListener) media.addEventListener('change', onChange);
+  }
+
+  function focusAddress(){
+    const a = $('#address');
+    a.focus();
+    a.select();
+  }
+
+  // ---------- tab strip ----------
+  $('#tabs').addEventListener('click', (e) => {
+    const close = e.target.closest('[data-close]');
+    if (close) { send({ cmd: 'close', id: +close.dataset.close }); return; }
+    const tab = e.target.closest('.tab');
+    if (tab && state && +tab.dataset.id !== state.active) send({ cmd: 'switch', id: +tab.dataset.id });
+  });
+  $('#tabs').addEventListener('contextmenu', (e) => {
+    const tab = e.target.closest('.tab');
+    if (!tab) return;
+    e.preventDefault();
+    send({ cmd: 'tab_menu', id: +tab.dataset.id, x: e.clientX, y: e.clientY });
+  });
+  let dragId = null;
+  $('#tabs').addEventListener('dragstart', (e) => {
+    const tab = e.target.closest('.tab');
+    if (!tab) return;
+    dragId = +tab.dataset.id;
+    tab.classList.add('dragging');
+    try { e.dataTransfer.setData('text/plain', String(dragId)); e.dataTransfer.effectAllowed = 'move'; } catch(err){}
+  });
+  $('#tabs').addEventListener('dragend', (e) => {
+    const tab = e.target.closest('.tab');
+    if (tab) tab.classList.remove('dragging');
+    document.querySelectorAll('.tab.drop').forEach(x => x.classList.remove('drop'));
+    dragId = null;
+  });
+  $('#tabs').addEventListener('dragover', (e) => {
+    if (dragId == null) return;
+    e.preventDefault();
+    const over = e.target.closest('.tab');
+    document.querySelectorAll('.tab.drop').forEach(x => x.classList.remove('drop'));
+    if (over && +over.dataset.id !== dragId) over.classList.add('drop');
+  });
+  $('#tabs').addEventListener('drop', (e) => {
+    if (dragId == null) return;
+    e.preventDefault();
+    const over = e.target.closest('.tab');
+    if (!over || !state) return;
+    const ids = state.tabs.map(t => t.id);
+    const to = ids.indexOf(+over.dataset.id);
+    if (to >= 0) send({ cmd: 'move_tab', id: dragId, to });
+  });
+  $('#tabstrip').addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    if (e.target.closest('.tab') || e.target.closest('button')) return;
+    send({ cmd: 'drag' });
+  });
+  $('#tabstrip').addEventListener('dblclick', (e) => {
+    if (e.target.closest('.tab') || e.target.closest('button')) return;
+    send({ cmd: 'maximize' });
+  });
+  $('#win-min').addEventListener('click', () => send({ cmd: 'minimize' }));
+  $('#win-max').addEventListener('click', () => send({ cmd: 'maximize' }));
+  $('#win-close').addEventListener('click', () => send({ cmd: 'window_close' }));
+  $('#win-min').innerHTML = ICON.min;
+  $('#win-max').innerHTML = ICON.max;
+  $('#win-close').innerHTML = ICON.close;
+  $('#newtab-btn').addEventListener('click', () => send({ cmd: 'new_tab' }));
+
+  // ---------- bookmark bar ----------
+  $('#bookmarkbar').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-bm-url]');
+    if (b) send({ cmd: 'navigate', text: b.dataset.bmUrl });
+  });
+
+  // ---------- toolbar ----------
+  $('#btn-back').addEventListener('click', () => send({ cmd: 'back' }));
+  $('#btn-fwd').addEventListener('click', () => send({ cmd: 'forward' }));
+  $('#btn-reload').addEventListener('click', () => send({ cmd: state && state.loading ? 'stop' : 'reload' }));
+  $('#btn-home').addEventListener('click', () => send({ cmd: 'home' }));
+  $('#btn-home').innerHTML = ICON.home;
+  $('#btn-back').innerHTML = ICON.back;
+  $('#btn-fwd').innerHTML = ICON.fwd;
+  $('#btn-reload').innerHTML = ICON.reload;
+  $('#lock').innerHTML = ICON.lock;
+  $('#star-btn').innerHTML = ICON.star;
+  $('#star-btn').addEventListener('click', () => send({ cmd: 'star' }));
+  $('#menu-btn').innerHTML = ICON.menu;
+  $('#account-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    send({ cmd: 'panel', name: state && state.panel === 'account' ? null : 'account' });
+  });
+  $('#menu-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (e.currentTarget.dataset.mode === 'download') {
+      send({ cmd: 'panel', name: state && state.panel === 'downloads' ? null : 'downloads' });
+      return;
+    }
+    send({ cmd: 'menu_toggle' });
+  });
+
+  // ---------- address bar + suggestions ----------
+  const addr = $('#address');
+  addr.addEventListener('focus', () => setTimeout(() => addr.select(), 0));
+  addr.addEventListener('input', () => {
+    activeIdx = 0;
+    const v = addr.value.trim();
+    if (v) send({ cmd: 'suggest_query', text: v });
+    else send({ cmd: 'suggest_hide' });
+  });
+  addr.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeIdx++;
+      send({ cmd: 'suggest_active', index: activeIdx });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeIdx--;
+      send({ cmd: 'suggest_active', index: activeIdx });
+    } else if (e.key === 'Enter') {
+      const v = addr.value.trim();
+      if (!v) return;
+      send({ cmd: 'suggest_commit', index: activeIdx, text: v });
+      addr.blur();
+    } else if (e.key === 'Escape') {
+      addr.blur();
+      send({ cmd: 'suggest_hide' });
+      if (state) addr.value = state.url === 'edge://newtab' ? '' : state.url;
+    }
+  });
+  addr.addEventListener('blur', () => {
+    setTimeout(() => { if (document.activeElement !== addr) send({ cmd: 'suggest_hide' }); }, 260);
+  });
+
+  // ---------- panels ----------
+  $('#panel-close').addEventListener('click', () => send({ cmd: 'panel', name: null }));
+  $('#panel').addEventListener('click', (e) => {
+    if (e.target.id === 'panel') send({ cmd: 'panel', name: null });
+  });
+  $('#panel-body').addEventListener('click', (e) => {
+    if (e.target.closest('#ext-pick')) { send({ cmd: 'extensions_pick' }); return; }
+    if (e.target.closest('#ext-open')) { send({ cmd: 'extensions_open_dir' }); return; }
+    const rmExt = e.target.closest('[data-remove-ext]');
+    if (rmExt) { e.stopPropagation(); send({ cmd: 'extensions_remove', folder: rmExt.dataset.removeExt }); return; }
+    const disExt = e.target.closest('[data-disable-ext]');
+    if (disExt) { e.stopPropagation(); send({ cmd: 'extensions_disable', folder: disExt.dataset.disableExt }); return; }
+    const enExt = e.target.closest('[data-enable-ext]');
+    if (enExt) { e.stopPropagation(); send({ cmd: 'extensions_enable', folder: enExt.dataset.enableExt }); return; }
+    if (e.target.closest('#import-bookmarks')) { send({ cmd: 'import_bookmarks' }); return; }
+    const openDl = e.target.closest('[data-open-download]');
+    if (openDl) { e.stopPropagation(); send({ cmd: 'open_download_path', id: +openDl.dataset.openDownload }); return; }
+    const revealDl = e.target.closest('[data-reveal-download]');
+    if (revealDl) { e.stopPropagation(); send({ cmd: 'reveal_download', id: +revealDl.dataset.revealDownload }); return; }
+    const rmDl = e.target.closest('[data-remove-download]');
+    if (rmDl) { e.stopPropagation(); send({ cmd: 'remove_download', id: +rmDl.dataset.removeDownload }); return; }
+    if (e.target.closest('#clear-downloads')) { send({ cmd: 'clear_downloads' }); return; }
+    if (e.target.closest('#dl-folder')) { send({ cmd: 'open_downloads_folder' }); return; }
+    const dlItem = e.target.closest('.dl-item');
+    if (dlItem && !e.target.closest('.dl-x') && !e.target.closest('.dl-link')) {
+      if (dlItem.dataset.dlState === 'done') send({ cmd: 'open_download_path', id: +dlItem.dataset.dlId });
+      return;
+    }
+    if (e.target.closest('#export-history')) { send({ cmd: 'export_history' }); return; }
+    if (e.target.closest('#ms-login')) { send({ cmd: 'ms_login_start' }); return; }
+    if (e.target.closest('#ms-sync')) { send({ cmd: 'ms_sync' }); return; }
+    if (e.target.closest('#ms-logout')) { send({ cmd: 'ms_logout' }); return; }
+    if (e.target.closest('#export-bookmarks')) { send({ cmd: 'export_bookmarks' }); return; }
+    const rmH = e.target.closest('[data-remove-history]');
+    if (rmH) { e.stopPropagation(); send({ cmd: 'remove_history', url: rmH.dataset.removeHistory }); return; }
+    const rmB = e.target.closest('[data-remove-bookmark]');
+    if (rmB) { e.stopPropagation(); send({ cmd: 'remove_bookmark', id: +rmB.dataset.removeBookmark }); return; }
+    if (e.target.closest('#clear-history')) { send({ cmd: 'clear_history' }); return; }
+    const row = e.target.closest('.row, .hr');
+    if (row && row.dataset.url) {
+      const newtab = !!e.target.closest('[data-newtab]');
+      send({ cmd: 'open', url: row.dataset.url, current: !newtab });
+    }
+  });
+  $('#panel-body').addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.id === 'set-engine') send({ cmd: 'set_setting', key: 'search_engine', value: t.value });
+    else if (t.id === 'set-homepage') send({ cmd: 'set_setting', key: 'homepage', value: t.value });
+    else if (t.id === 'set-restore') send({ cmd: 'set_setting', key: 'restore_session', value: t.checked });
+    else if (t.id === 'set-bar') send({ cmd: 'set_setting', key: 'show_bookmark_bar', value: t.checked });
+    else if (t.id === 'set-theme') send({ cmd: 'set_setting', key: 'theme', value: t.value });
+    else if (t.id === 'set-tab-layout') send({ cmd: 'set_setting', key: 'tab_layout', value: t.value });
+    else if (t.id === 'set-proxy-mode') send({ cmd: 'set_setting', key: 'proxy_mode', value: t.value });
+    else if (t.id === 'set-proxy-server') send({ cmd: 'set_setting', key: 'proxy_server', value: t.value });
+    else if (t.id === 'set-block-trackers') send({ cmd: 'set_setting', key: 'block_trackers', value: t.checked });
+  });
+  $('#panel-body').addEventListener('input', (e) => {
+    if (e.target.id !== 'panel-filter') return;
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('#panel-body .row, #panel-body .hr, #panel-body .day-sep').forEach(r => {
+      r.style.display = (!q || r.textContent.toLowerCase().includes(q)) ? '' : 'none';
+    });
+  });
+  $('#panel-body').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.target.id === 'set-homepage' || e.target.id === 'set-proxy-server')) e.target.blur();
+  });
+
+  // ---------- shortcuts (active while chrome UI has focus) ----------
+  document.addEventListener('keydown', (e) => {
+    const ctrl = e.ctrlKey || e.metaKey;
+    const k = e.key.toLowerCase();
+    if (ctrl && e.key === 'Tab') { e.preventDefault(); send({ cmd: 'shortcut', name: e.shiftKey ? 'prev_tab' : 'next_tab' }); }
+    else if (ctrl && k === 't') { e.preventDefault(); send({ cmd: 'shortcut', name: e.shiftKey ? 'reopen_tab' : 'new_tab' }); }
+    else if (ctrl && k === 'w') { e.preventDefault(); send({ cmd: 'shortcut', name: 'close_active' }); }
+    else if (ctrl && k === 'l') { e.preventDefault(); focusAddress(); }
+    else if (ctrl && k === 'r') { e.preventDefault(); send({ cmd: 'reload' }); }
+    else if (ctrl && k === 'd') { e.preventDefault(); send({ cmd: 'star' }); }
+    else if (ctrl && k === 'f') { e.preventDefault(); send({ cmd: 'shortcut', name: 'find' }); }
+    else if (ctrl && k === 'p') { e.preventDefault(); send({ cmd: 'print' }); }
+    else if (ctrl && (e.key === '+' || e.key === '=')) { e.preventDefault(); send({ cmd: 'shortcut', name: 'zoom_in' }); }
+    else if (ctrl && e.key === '-') { e.preventDefault(); send({ cmd: 'shortcut', name: 'zoom_out' }); }
+    else if (ctrl && e.key === '0') { e.preventDefault(); send({ cmd: 'shortcut', name: 'zoom_reset' }); }
+    else if (ctrl && k >= '1' && k <= '9') { e.preventDefault(); send({ cmd: 'shortcut', name: 'tab_n', n: parseInt(k, 10) }); }
+    else if (k === 'f5') { e.preventDefault(); send({ cmd: 'reload' }); }
+    else if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); send({ cmd: 'back' }); }
+    else if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); send({ cmd: 'forward' }); }
+    else if (e.key === 'Escape') {
+      if (state && state.panel) send({ cmd: 'panel', name: null });
+    }
+  });
+
+  send({ cmd: 'ready' });
+})();
+</script>
+</body>
+</html>

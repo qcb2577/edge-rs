@@ -1,0 +1,29 @@
+[package]
+name = "edge-rs"
+version = "0.1.0"
+edition = "2021"
+description = "A Rust-native, Edge-style tabbed browser shell built on tao + wry (WebView2)"
+
+[dependencies]
+tao = "0.38"
+wry = { version = "0.58", features = ["devtools"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+verso = { path = "third_party/verso" }
+servo = { path = "E:/servo/components/servo", default-features = false, features = ["default_web_features", "bundled", "default_tooling", "multiprocess", "js_jit"] }
+raw-window-handle = "0.6"
+euclid = "0.22"
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs"] }
+dpi = { version = "0.1", features = ["serde"] }
+url = "2.5"
+webview2-com = "0.39"
+windows-core = "0.62"
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+opt-level = 2
+debug = false
+lto = "thin"
+codegen-units = 4
